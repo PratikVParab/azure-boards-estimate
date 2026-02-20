@@ -1,5 +1,9 @@
 .session-list {
-    display: flex;
+    list-style: none;
     padding: 0;
-    flex-wrap: wrap;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: clamp(18px, 2vw, 32px);
+    width: 100%;
 }

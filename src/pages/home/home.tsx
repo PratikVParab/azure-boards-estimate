@@ -70,34 +70,58 @@ class HomePage extends React.Component<IHomePageProps & typeof Actions> {
             deleteSession
         } = this.props;
 
+        const activeSessions = sessions ? sessions.length : 0;
+        const legacySessionCount = legacySessions ? legacySessions.length : 0;
+        const totalSessions = activeSessions + legacySessionCount;
 
-        const a = sessions.map(i=>{  return i.session})
+        const heroStats = [
+            { label: "Active sessions", value: activeSessions },
+            { label: "Legacy archives", value: legacySessionCount },
+            { label: "Total created", value: totalSessions }
+        ];
 
-      
-
-    
         return (
-            <Page className="flex-grow">
-                <Header
-                    title="Estimate"
-                    commandBarItems={[
-                        {
-                            id: "action-create",
-                            isPrimary: true,
-                            important: true,
-                            text: "Create Session",
-                            iconProps: { iconName: "Add" },
-                            onActivate: this.create
-                        },
-                        {
-                            id: "end",
-                            tooltipProps: { text: "Settings" },
-                            iconProps: { iconName: "Settings" },
-                            subtle: true,
-                            onActivate: this.openSettings
-                        }
-                    ]}
-                />
+            <Page className="home-shell flex-grow">
+                <div className="home-hero">
+                    <div className="home-hero__primary">
+                        <span className="home-hero__eyebrow">Planning Poker</span>
+                        <h2 className="home-hero__headline">
+                            Plan sprints with confident, premium estimation sessions
+                        </h2>
+                        <p className="home-hero__description">
+                            Host an elegant estimation experience that keeps delivery teams focused,
+                            transparent, and in sync without leaving Azure Boards.
+                        </p>
+                        <div className="home-hero__actions">
+                            <button
+                                type="button"
+                                className="home-hero__cta home-hero__cta--primary"
+                                onClick={this.create}
+                            >
+                                Create session
+                            </button>
+                            <button
+                                type="button"
+                                className="home-hero__cta home-hero__cta--secondary"
+                                onClick={this.openSettings}
+                            >
+                                Adjust defaults
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="home-hero__stats">
+                        {heroStats.map(stat => (
+                            <div className="home-hero__stat-card" key={stat.label}>
+                                <span className="home-hero__stat-value">
+                                    {stat.value.toLocaleString()}
+                                </span>
+                                <span className="home-hero__stat-label">{stat.label}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
                 <TabBar
                     selectedTabId={"sessions"}
                     onSelectedTabChanged={this.onSelectedTabChanged}
@@ -105,7 +129,7 @@ class HomePage extends React.Component<IHomePageProps & typeof Actions> {
                     disableSticky={true}
                 >
                     <Tab id="sessions" name="Sessions" />
-                </TabBar>
+                </TabBar>  
 
                 <div className="page-content page-content-top">
                     {error && (
@@ -119,7 +143,7 @@ class HomePage extends React.Component<IHomePageProps & typeof Actions> {
                     )}
 
                     {sessions && sessions.length > 0 && (
-                        <Card className="flex-grow">
+                        <Card className="home-shell__panel flex-grow">
                             <SessionList
                                 history={history}
                                 sessions={sessions}
@@ -133,7 +157,7 @@ class HomePage extends React.Component<IHomePageProps & typeof Actions> {
                     {false && legacySessions && legacySessions.length > 0 && (
                         <Card
                             titleProps={{ text: "Migrated Sessions" }}
-                            className="flex-grow legacy-sessions"
+                            className="home-shell__panel flex-grow legacy-sessions"
                         >
                             <SessionList
                                 history={history}
@@ -176,7 +200,7 @@ class HomePage extends React.Component<IHomePageProps & typeof Actions> {
         return (
             <>
                 <FilterBar
-                    className="bolt-filterbar-white depth-8"
+                    className="home-filter depth-8"
                     filter={this.filter}
                     onDismissClicked={this.onFilterBarDismissClicked}
                 >

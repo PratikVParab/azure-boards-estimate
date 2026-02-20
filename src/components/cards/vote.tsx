@@ -2,14 +2,13 @@ import "./vote.scss";
 import * as React from "react";
 import { ICard } from "../../model/cards";
 import { IIdentity } from "../../model/identity";
-import { Card } from "./card";
 import { VssPersona } from "azure-devops-ui/VssPersona";
 import { Tooltip } from "azure-devops-ui/TooltipEx";
 
 export interface IVoteProps {
     identity: IIdentity;
 
-    card: ICard;
+    card?: ICard;
 
     revealed: boolean;
 }
@@ -17,32 +16,28 @@ export interface IVoteProps {
 export class Vote extends React.Component<IVoteProps> {
     render(): JSX.Element {
         const { identity, card, revealed } = this.props;
-     
-        return (
-            <div className="vote-container">
-                <Card
-                    className="vote-card"
-                    front={{
-                        label: "..."
-                    }}
-                    back={{
-                        label: card && card.identifier
-                    }}
-                    flipped={revealed}
-                    disabled={true}
-                />
+        const displayValue = revealed
+            ? card && card.identifier ? card.identifier : "—"
+            : "…";
 
-        <Tooltip text={identity.displayName}>
-                    <div >
-                        <VssPersona
-                            identityDetailsProvider={{
-                                getDisplayName: () => identity.displayName,
-                                getIdentityImageUrl: () => identity.imageUrl
-                            }}
-                            size="small"
-                        />
-                    </div>
-                </Tooltip>
+        return (
+            <div className="vote-entry">
+                <div className={revealed ? "vote-entry__card is-revealed" : "vote-entry__card"}>
+                    {displayValue}
+                </div>
+                <div className="vote-entry__meta">
+                    <Tooltip text={identity.displayName}>
+                        <div>
+                            <VssPersona
+                                identityDetailsProvider={{
+                                    getDisplayName: () => identity.displayName,
+                                    getIdentityImageUrl: () => identity.imageUrl
+                                }}
+                                size="small"
+                            />
+                        </div>
+                    </Tooltip>
+                </div>
             </div>
         );
     }

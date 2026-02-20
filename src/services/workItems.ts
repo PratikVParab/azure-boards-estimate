@@ -162,7 +162,8 @@ export class WorkItemService implements IWorkItemService {
                 description: "",
                 AreaPath: wi.fields["System.AreaPath"],
                 AssignedTo: wi.fields["System.AssignedTo"],
-                Tags: wi.fields["System.Tags"]
+                Tags: wi.fields["System.Tags"],
+                IterationPath: wi.fields["System.IterationPath"]
             };
         });
 

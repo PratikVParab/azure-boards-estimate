@@ -1,12 +1,339 @@
 @import "azure-devops-ui/Core/_platformCommon.scss";
-.work-item-view {
-margin: 4px 12px;
+
+.session-detail-scroll {
+  flex: 1;
+  padding: 1px;
+  overflow-y: auto;
+  height: 100%;
 }
 
-.card-sub-container{
-  padding: 5px 20px;
+.session-detail-card {
+  background: #ffffff;
+  border-radius: 24px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 25px 55px rgba(15, 23, 42, 0.12);
+  padding: clamp(24px, 3vw, 36px);
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
 }
-.votes-container{
-    display: inline-block;
+
+.session-detail-head {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+
+.session-detail-head__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.detail-chip {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.detail-chip--id {
+  background: rgba(37, 99, 235, 0.12);
+  color: #2563eb;
+}
+
+.detail-chip--muted {
+  background: rgba(148, 163, 184, 0.25);
+  color: #475569;
+}
+
+.session-detail-head__title .work-item-header--title {
+  font-size: clamp(20px, 2.4vw, 30px);
+  font-weight: 600;
+  padding: 0;
+  color: #0f172a;
+}
+
+.session-detail-head__title .work-item-header--info {
+  color: #475569;
+}
+
+
+.session-detail-head__assignee {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border-radius: 18px;
+  border: 1px solid #e2e8f0;
+}
+
+.session-assignee__label {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.session-assignee__persona {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.session-assignee__details {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.session-assignee__name {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.session-assignee__meta {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.session-assignee__fallback {
+  font-size: 14px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.session-detail-head__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-section__title {
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #475569;
+}
+
+.session-voting__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.session-vote-grid {
+  display: flex;
+  gap: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 20px;
+}
+
+.session-vote-option {
+  flex: 0 0 80px;
+  width: 80px;
+  min-width: 80px;
+  height: 120px;
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  box-shadow: 0 6.4px 14.4px 0 rgba(0, 0, 0, 0.132), 0 1.2px 3.6px 0 rgba(0, 0, 0, 0.106);
+  transition: transform 200ms ease, box-shadow 200ms ease, background 200ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0;
+  position: relative;
+}
+
+.session-vote-option + .session-vote-option {
+  margin-left: -20px;
+}
+
+.session-vote-option:focus-visible {
+  z-index: 3;
+}
+
+.session-vote-option:hover:not(:disabled) {
+  transform: scaleX(1.3125) scaleY(1.25);
+  box-shadow: 0 6.4px 14.4px 0 rgba(0, 0, 0, 0.132), 0 1.2px 3.6px 0 rgba(0, 0, 0, 0.106);
+  z-index: 2;
+}
+
+.session-vote-option.is-selected {
+  background: #16a34a;
+  box-shadow: 0 18px 36px rgba(22, 163, 74, 0.35);
+  border-color: rgba(22, 163, 74, 0.4);
+}
+
+.session-vote-option:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+  background: #dbeafe;
+  color: #1e3a8a;
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+}
+
+.session-vote-option.is-selected:disabled {
+  background: #16a34a;
+  color: #ffffff;
+  box-shadow: 0 18px 36px rgba(22, 163, 74, 0.35);
+}
+
+.session-results {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.session-results__title {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.session-commit__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.session-commit__description {
+  margin: 4px 0 0;
+  color: #64748b;
+}
+
+.session-commit__instruction {
+  margin: 16px 0 8px;
+  color: #475569;
+}
+
+.session-commit__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.session-commit-card {
+  flex: 0 0 64px;
+  width: 64px;
+  min-width: 64px;
+  height: 80px;
+  border: 1px solid #d7dde9;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 20px;
+  color: #0f172a;
+  background: #f8fafc;
+  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.session-commit-card:hover {
+  border-color: #2563eb;
+  background: #e0e7ff;
+  transform: translateY(-8px);
+}
+
+.session-commit-card--one {
+  background: #eff6ff;
+  border-color: rgba(37, 99, 235, 0.4);
+}
+
+.session-commit-card--two {
+  background: #ecfdf5;
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.session-commit-card--three {
+  background: #fef9c3;
+  border-color: rgba(250, 204, 21, 0.5);
+}
+
+.session-commit-card--four {
+  background: #fdf2f8;
+  border-color: rgba(236, 72, 153, 0.4);
+}
+
+.session-commit-card--five {
+  background: #ede9fe;
+  border-color: rgba(109, 40, 217, 0.35);
+}
+
+.session-commit-card--six {
+  background: #fffbeb;
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.session-commit-card--wildcard {
+  background: #fef2f2;
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
+.session-commit__average {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 15px;
+  color: #0f172a;
+}
+
+.session-commit__average strong {
+  font-size: 20px;
+}
+
+.session-commit__custom {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #475569;
+}
+
+.session-commit__custom span {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .session-detail-scroll {
+    padding: 1px;
+  }
+
+  .session-vote-option {
+    flex: 1 1 calc(50% - 12px);
+  }
+
+  .session-commit__header {
+    flex-direction: column;
+  }
 }
 

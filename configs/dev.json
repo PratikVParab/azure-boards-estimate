@@ -1,6 +1,6 @@
 {
-    "id": "estimate-dev",
-    "name": "Estimate (dev)",
+    "id": "planning-poker-dev",
+    "name": "Planning Poker (dev)",
     "public": false,
-    "baseUri": "https://localhost:3000"    
+    "baseUri": "https://localhost:3000"
 }

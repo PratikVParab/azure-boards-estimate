@@ -22,23 +22,26 @@ export class Votes extends React.Component<IVotesProps> {
             a.identity.displayName.localeCompare(b.identity.displayName)
         );
 
-      
-    return (
-            <div className="flex-row voteContainer">
-                {votes.map(vote => (
-                    <Vote
-                        key={vote.identity.id}
-                        identity={vote.identity}
-                        card={
-                            cardSet.cards.find(
-                                x => x.identifier === vote.cardIdentifier
-                            )!
-                        }
-                        revealed={!!revealed}
-                    />
-                ))}
+        return (
+            <div className="vote-list">
+                {votes.length > 0 ? (
+                    votes.map(vote => {
+                        const matchingCard = cardSet.cards.find(
+                            x => x.identifier === vote.cardIdentifier
+                        );
 
-                {(!votes || votes.length === 0) && <div>No votes yet</div>}
+                        return (
+                            <Vote
+                                key={vote.identity.id}
+                                identity={vote.identity}
+                                card={matchingCard}
+                                revealed={!!revealed}
+                            />
+                        );
+                    })
+                ) : (
+                    <div className="vote-list__empty">No votes yet</div>
+                )}
             </div>
         );
     }

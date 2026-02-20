@@ -14,4 +14,5 @@ export interface IWorkItem {
     AreaPath?: any;
     Tags?: any;
     AssignedTo?: any;
+    IterationPath?: any;
 }

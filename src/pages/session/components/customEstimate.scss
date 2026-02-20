@@ -1,21 +1,24 @@
 
 @import "node_modules/azure-devops-ui/Core/_platformCommon.scss";
 
-
 .custom-values-input {
-   margin: 10px 0px;
-   padding: 5px;
-   color: $primary-text;
-   background: $backgroundColor;
-   border: 1px solid $neutral-20;
-   outline: none;
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 14px;
+  border-radius: 12px;
+  border: 1px solid #cbd5f5;
+  background: #ffffff;
+  color: #0f172a;
+}
 
+.custom-values-input + .custom-values-input {
+  margin-left: 12px;
+}
 
- }
-
- input::-webkit-outer-spin-button,
- input::-webkit-inner-spin-button {
- -webkit-appearance: none;
+input.custom-values-input::-webkit-outer-spin-button,
+input.custom-values-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
   

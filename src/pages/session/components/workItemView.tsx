@@ -1,11 +1,8 @@
 import { Button } from "azure-devops-ui/Button";
-import { CardContent, CustomCard } from "azure-devops-ui/Card";
-import { Header } from "azure-devops-ui/Header";
-import { IHeaderCommandBarItem } from "azure-devops-ui/HeaderCommandBar";
+import { Icon } from "azure-devops-ui/Icon";
+import { VssPersona } from "azure-devops-ui/VssPersona";
 import * as React from "react";
 import { connect } from "react-redux";
-import { Card } from "../../../components/cards/card";
-import { SubTitle } from "../../../components/subtitle";
 import { Votes } from "../../../components/votes";
 import { WorkItemDescription } from "../../../components/workitems/workItemDescription";
 import { WorkItemEstimate } from "../../../components/workitems/workItemEstimate";
@@ -20,7 +17,6 @@ import { CustomEstimate } from "./customEstimate";
 import "./workItemView.scss";
 import { canPerformAdminActions } from "../selector";
 import { IUserInfo } from "../../../model/user";
-import { ItemsObserver } from "azure-devops-ui/Observer";
 
 interface IWorkItemProps {
     identity: IIdentity;
@@ -29,7 +25,7 @@ interface IWorkItemProps {
 
     /** User's selection */
     selectedCardId: string | null;
-    estimates: IEstimate[];
+    estimates?: IEstimate[];
 
     revealed: boolean;
     canReveal: boolean;
@@ -58,175 +54,168 @@ class WorkItemView extends React.Component<IWorkItemProps & typeof Actions> {
             revealed,
             showAverage,
             users
-
         } = this.props;
 
-
-
-
-
-
         const checkIfIsEqual = () => {
-            if (revealed && estimates && estimates.every((val, i, arr) => val.cardIdentifier === arr[0].cardIdentifier)) {
-                return estimates[0].cardIdentifier
+            if (
+                revealed &&
+                estimates &&
+                estimates.length > 0 &&
+                estimates.every(
+                    (val, _i, arr) => val.cardIdentifier === arr[0].cardIdentifier
+                )
+            ) {
+                return estimates[0].cardIdentifier;
             }
-        }
-      
+
+            return null;
+        };
+
+        const totalVotes = estimates ? estimates.length : 0;
 
         return (
-            <div className="v-scroll-auto custom-scrollbar flex-grow">
-                <CustomCard className="work-item-view flex-grow">
-                    <Header
-                      
-                    >
-                        <WorkItemHeader workItem={selectedWorkItem} />
-                    </Header>
+            <div className="session-detail-scroll custom-scrollbar">
+                <div className="session-detail-card">
+                    <header className="session-detail-head">
+                        <div className="session-detail-head__tags">
+                            {this.getTagPills(selectedWorkItem).map(tag => (
+                                <span key={`tag-${tag}`} className="session-pill">
+                                    {tag}
+                                </span>
+                            ))}
+                        </div>
+                        <div className="session-detail-head__title">
+                            <WorkItemHeader workItem={selectedWorkItem} />
+                        </div>
+                        <div className="session-detail-head__assignee">
+                            <span className="session-assignee__label">Assigned to</span>
+                            {this.renderAssignee(selectedWorkItem)}
+                        </div>
+                    </header>
 
-                    <CardContent>
-                        <div className="flex-grow flex-column">
-                            <WorkItemDescription workItem={selectedWorkItem} />
+                    <section className="detail-section">
+                        <WorkItemDescription workItem={selectedWorkItem} />
+                    </section>
 
-                            <div className="card-sub-container">
-                                <WorkItemEstimate
-                                    cardSet={cardSet}
-                                    estimate={selectedWorkItem.estimate}
-                                />
+                    <section className="detail-section">
+                        <div className="detail-section__title">Committed estimate</div>
+                        <WorkItemEstimate
+                            cardSet={cardSet}
+                            estimate={selectedWorkItem.estimate}
+                        />
+                    </section>
 
-                                <SubTitle>Your vote </SubTitle>
-                                <div className="card-container">
-                                    {cardSet &&
-                                        cardSet.cards.map(card =>
-                                            <div className="votes-container">
-                                                {this.renderCard(
-                                                    card,
-                                                    revealed,
-                                                    card.identifier === selectedCardId,
-                                                    this.doEstimate.bind(this, card)
-                                                )}
-                                            </div>
-                                        )}
+                    <section className="detail-section session-voting">
+                        <div className="session-voting__label">
+                            <span>Your vote</span>
+                            <Icon iconName="Info" />
+                        </div>
+                        <div className="session-vote-grid">
+                            {cardSet &&
+                                cardSet.cards.map(card => (
+                                    <button
+                                        key={card.identifier}
+                                        type="button"
+                                        className={
+                                            card.identifier === selectedCardId
+                                                ? "session-vote-option is-selected"
+                                                : "session-vote-option"
+                                        }
+                                        onClick={() => this.doEstimate(card)}
+                                        disabled={revealed}
+                                    >
+                                        <span>{card.identifier}</span>
+                                    </button>
+                                ))}
+                        </div>
+
+                        <div className="session-results">
+                            <div className="session-results__title">
+                                All votes {totalVotes}/{users.length}
+                            </div>
+                            <Votes
+                                cardSet={cardSet}
+                                estimates={estimates || []}
+                                revealed={revealed}
+                            />
+                        </div>
+                    </section>
+
+                    {canPerformAdminActions && (
+                        <section className="detail-section session-commit">
+                            <div className="session-commit__header">
+                               {canReveal && (
+                                <div>
+                                    <div className="detail-section__title">Facilitator actions</div>
+                                    <p className="session-commit__description">
+                                        Reveal the team votes, then commit the final value
+                                        or enter a custom estimate.
+                                    </p>
                                 </div>
-
-                                <SubTitle>All votes   {estimates ? estimates.length : 0}/{users.length}</SubTitle>
-                                <Votes
-                                    cardSet={cardSet}
-                                    estimates={estimates || []}
-                                    revealed={revealed}
-                                />
-
-                                {canPerformAdminActions && (
-                                    <>
-                                        <SubTitle>Actions</SubTitle>
-                                        {canReveal && (
-                                            <div>
-                                                <Button
-                                                    primary
-                                                    onClick={this.doReveal}
-                                                >
-                                                    Reveal
-                                                </Button>
-                                            </div>
-                                        )}
-                                        {revealed && (
-                                            <>
-                                                <div>
-                                                    These were the cards selected,
-                                                    choose one to commit the value
-                                                    to the work item:
-                                                </div>
-                                                <div >
-                                                    {(estimates || []).map(e => {
-                                                        const card = cardSet.cards.find(
-                                                            x =>
-                                                                x.identifier ===
-                                                                e.cardIdentifier
-                                                        )!;
-                                                        return this.renderCard(
-                                                            card,
-                                                            false,
-                                                            false,
-                                                            (canPerformAdminActions &&
-                                                                this.doCommitCard.bind(
-                                                                    this,
-                                                                    card
-                                                                )) ||
-                                                            undefined
-                                                        );
-                                                    })}
-                                                </div>
-                                                {showAverage && (
-                                                    <>
-
-                                                        <SubTitle>Average</SubTitle>
-                                                        <div className="flex-column flex-self-start">
-                                                            {(estimates || []).reduce((sum, e) => {
-                                                                const card = cardSet.cards.find(
-                                                                    x =>
-                                                                        x.identifier ===
-                                                                        e.cardIdentifier
-                                                                )!; if (
-
-                                                                    card!.value !=
-                                                                    null
-                                                                ) {
-                                                                    sum += parseInt(
-                                                                        card!.value!.toString() ||
-                                                                        "0"
-                                                                    );
-                                                                }
-                                                                return sum;
-                                                            }, 0) / (estimates.filter(i => {
-                                                                return i.cardIdentifier !== "?"
-
-                                                            }).length || 1)}
-
-                                                        </div>
-                                                    </>
-                                                )}
-                                                <div>Or enter a custom value:</div>
-                                                <CustomEstimate
-                                                    checkIfIsEqual={checkIfIsEqual}
-                                                    commitEstimate={
-                                                        this.doCommitValue
-                                                    }
-                                                />
-                                            </>
-                                        )}
-
-                                    </>
-
+                            )}
+                                {canReveal && (
+                                    <Button primary onClick={this.doReveal}>
+                                        Reveal votes
+                                    </Button>
                                 )}
                             </div>
-                        </div>
-                    </CardContent>
-                </CustomCard>
+
+                            {revealed && (
+                                <>
+                                    <div className="session-commit__instruction">
+                                        These were the cards selected — choose one to
+                                        commit back to the work item:
+                                    </div>
+                                    <div className="session-commit__grid">
+                                        {(estimates || []).map(e => {
+                                            const card = cardSet.cards.find(
+                                                x => x.identifier === e.cardIdentifier
+                                            );
+                                            if (!card) {
+                                                return null;
+                                            }
+
+                                            const colorVariant = this.getCommitCardVariant(card.identifier);
+
+                                            return (
+                                                <button
+                                                    key={`commit-${e.identity.id}-${card.identifier}`}
+                                                    type="button"
+                                                    className={`session-commit-card session-commit-card--${colorVariant}`}
+                                                    onClick={() => this.doCommitCard(card)}
+                                                >
+                                                    {card.identifier}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+
+                                    {showAverage && (
+                                        <div className="session-commit__average">
+                                            <span>Average</span>
+                                            <strong>{this.getAverageEstimate()}</strong>
+                                        </div>
+                                    )}
+
+                                    <div className="session-commit__custom">
+                                        <span>Custom value</span>
+                                        <CustomEstimate
+                                            checkIfIsEqual={checkIfIsEqual}
+                                            commitEstimate={this.doCommitValue}
+                                        />
+                                    </div>
+                                </>
+                            )}
+                        </section>
+                    )}
+                </div>
             </div>
         );
     }
 
-    private doCommitValue = (value: string | null ) => {
+    private doCommitValue = (value: string | null) => {
         const { commitEstimate } = this.props;
         commitEstimate(value);
-    };
-
-    private renderCard = (
-        card: ICard,
-        disabled?: boolean,
-        selected?: boolean,
-        onClick?: () => void
-    ): JSX.Element => {
-        return (
-            <Card
-                key={card.identifier}
-                front={{
-                    label: card.identifier
-                }}
-                flipped={false}
-                onClick={onClick}
-                disabled={disabled}
-                selected={selected}
-            />
-        );
     };
 
     private doReveal = () => {
@@ -261,6 +250,126 @@ class WorkItemView extends React.Component<IWorkItemProps & typeof Actions> {
         const { commitEstimate } = this.props;
         commitEstimate(card.value);
     };
+
+    private renderAssignee(workItem: IWorkItem): JSX.Element {
+        const assignee = workItem.AssignedTo;
+
+        if (assignee && assignee.displayName) {
+            return (
+                <div className="session-assignee__persona">
+                    <VssPersona
+                        size="small"
+                        identityDetailsProvider={{
+                            getDisplayName: () => assignee.displayName,
+                            getIdentityImageUrl: () => assignee.imageUrl
+                        }}
+                    />
+                    <div className="session-assignee__details">
+                        <span className="session-assignee__name">
+                            {assignee.displayName}
+                        </span>
+                        {assignee.uniqueName && (
+                            <span className="session-assignee__meta">
+                                {assignee.uniqueName}
+                            </span>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        return <span className="session-assignee__fallback">Unassigned</span>;
+    }
+
+    private getTagPills(workItem: IWorkItem): string[] {
+        const pills = new Set<string>();
+
+        if(workItem.id) {
+            pills.add(`#${workItem.id}`);
+        }
+        
+        if (workItem.workItemType) {
+            pills.add(workItem.workItemType);
+        }
+
+        if (typeof workItem.AreaPath === "string" && workItem.AreaPath.length) {
+            const chunks = workItem.AreaPath.split("\\");
+            pills.add(chunks[chunks.length - 1]);
+        }
+
+        if (typeof workItem.IterationPath === "string" && workItem.IterationPath.length) {
+            const segments = workItem.IterationPath.split("\\");
+            pills.add(segments[segments.length - 1]);
+        }
+
+        if (workItem.Tags) {
+            const tagValues = Array.isArray(workItem.Tags)
+                ? workItem.Tags
+                : typeof workItem.Tags === "string"
+                ? workItem.Tags.split(";")
+                : [];
+
+            tagValues
+                .map(tag => (typeof tag === "string" ? tag.trim() : ""))
+                .filter(Boolean)
+                .forEach(tag => pills.add(tag));
+        }
+
+        return Array.from(pills).slice(0, 4);
+    }
+
+    private getAverageEstimate(): string {
+        const { estimates, cardSet } = this.props;
+
+        if (!estimates || !estimates.length) {
+            return "-";
+        }
+
+        const numericEstimates = estimates.filter(
+            e => e.cardIdentifier && e.cardIdentifier !== "?"
+        );
+
+        if (!numericEstimates.length) {
+            return "-";
+        }
+
+        const sum = numericEstimates.reduce((total, estimate) => {
+            const card = cardSet.cards.find(
+                x => x.identifier === estimate.cardIdentifier
+            );
+
+            if (card && card.value !== null && card.value !== undefined) {
+                const parsed = parseFloat(card.value.toString());
+                if (!isNaN(parsed)) {
+                    return total + parsed;
+                }
+            }
+
+            return total;
+        }, 0);
+
+        const average = sum / numericEstimates.length;
+        return Number.isFinite(average) ? average.toFixed(1) : "-";
+    }
+
+    private getCommitCardVariant(identifier: string | undefined): string {
+        if (!identifier) {
+            return "default";
+        }
+
+        const key = identifier.toString().trim().toLowerCase();
+
+        if (key === "?" || key === "coffee" || key === "☕") {
+            return "wildcard";
+        }
+
+        const palette = ["one", "two", "three", "four", "five", "six"];
+        const hash = key
+            .split("")
+            .reduce((acc, char) => acc + char.charCodeAt(0), 0);
+
+        return palette[hash % palette.length];
+    }
 }
 
 export default connect(

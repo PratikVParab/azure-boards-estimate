@@ -1,5 +1,14 @@
-.voteContainer{
+.vote-list {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
+    gap: 16px;
+}
+
+.vote-list__empty {
+    padding: 16px;
+    border: 1px dashed #cbd5f5;
+    border-radius: 14px;
+    text-align: center;
+    color: #64748b;
 }
