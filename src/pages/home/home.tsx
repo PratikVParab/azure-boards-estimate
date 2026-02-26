@@ -71,13 +71,9 @@ class HomePage extends React.Component<IHomePageProps & typeof Actions> {
         } = this.props;
 
         const activeSessions = sessions ? sessions.length : 0;
-        const legacySessionCount = legacySessions ? legacySessions.length : 0;
-        const totalSessions = activeSessions + legacySessionCount;
 
         const heroStats = [
-            { label: "Active sessions", value: activeSessions },
-            { label: "Legacy archives", value: legacySessionCount },
-            { label: "Total created", value: totalSessions }
+            { label: "Active sessions", value: activeSessions }
         ];
 
         return (

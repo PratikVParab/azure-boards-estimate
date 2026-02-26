@@ -1,5 +1,5 @@
 {
-    "id": "planning-poker-dev",
+    "id": "chc-planning-poker-dev",
     "name": "Planning Poker (dev)",
     "public": false,
     "baseUri": "https://localhost:3000"

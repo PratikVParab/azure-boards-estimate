@@ -46,7 +46,7 @@
 }
 
 .home-hero__headline {
-    font-size: clamp(28px, 4vw, 44px);
+    font-size: clamp(28px, 4vw, 32px);
     line-height: 1.2;
     margin: 18px 0 12px;
     color: var(--text-primary);
@@ -55,7 +55,6 @@
 
 .home-hero__description {
     margin: 0 0 28px;
-    max-width: 540px;
     color: var(--text-muted);
 }
 
@@ -103,7 +102,8 @@
 .home-hero__stats {
     position: relative;
     z-index: 1;
-    display: grid;
+    display: flex;
+    flex-direction: row;
     gap: 18px;
 }
 
@@ -114,6 +114,7 @@
     border: 1px solid rgba(255, 255, 255, 0.08);
     backdrop-filter: blur(12px);
     box-shadow: 0 20px 35px rgba(4, 5, 12, 0.4);
+    flex: 1;
 }
 
 .home-hero__stat-value {
